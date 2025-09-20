@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Movimentações com Compartilhamento</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        h2 {
+            color: #3498db;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        .share-btn {
+            background: #2ecc71;
+            margin-top: 10px;
+        }
+        
+        .share-btn:hover {
+            background: #27ae60;
+        }
+        
+        .movement-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #3498db;
+        }
+        
+        .movement-details {
+            flex-grow: 1;
+        }
+        
+        .movement-value {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .income {
+            color: #2ecc71;
+        }
+        
+        .expense {
+            color: #e74c3c;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            flex: 1;
+            margin: 0 10px;
+        }
+        
+        .summary-item h3 {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+        
+        .summary-item p {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .total-positive {
+            color: #2ecc71;
+        }
+        
+        .total-negative {
+            color: #e74c3c;
+        }
+        
+        .share-section {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .url-box {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+            word-break: break-all;
+            font-size: 14px;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff8e1;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .instructions h3 {
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Controle de Movimentações Financeiras</h1>
+            <p class="description">Adicione suas receitas e despesas e compartilhe o link com outros dispositivos</p>
+        </header>
+        
+        <div class="grid">
+            <div class="card">
+                <h2>Nova Movimentação</h2>
+                <form id="movement-form">
+                    <div class="form-group">
+                        <label for="description">Descrição</label>
+                        <input type="text" id="description" placeholder="Ex: Salário, Aluguel, Supermercado" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="value">Valor (R$)</label>
+                        <input type="number" id="value" placeholder="0,00" step="0.01" min="0" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="type">Tipo</label>
+                        <select id="type" required>
+                            <option value="income">Receita</option>
+                            <option value="expense">Despesa</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit">Adicionar Movimentação</button>
+                </form>
+                
+                <div class="instructions">
+                    <h3>Como compartilhar</h3>
+                    <p>Após adicionar suas movimentações, clique em "Gerar Link" para criar um URL com todos os dados. Compartilhe este link para acessar de outros navegadores.</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Suas Movimentações</h2>
+                <div id="movements-list">
+                    <p id="empty-message">Nenhuma movimentação cadastrada ainda.</p>
+                </div>
+                
+                <div class="summary">
+                    <div class="summary-item">
+                        <h3>Receitas</h3>
+                        <p id="total-income" class="total-positive">R$ 0,00</p>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <h3>Despesas</h3>
+                        <p id="total-expense" class="total-negative">R$ 0,00</p>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <h3>Saldo</h3>
+                        <p id="balance">R$ 0,00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="share-section">
+            <h2>Compartilhar Dados</h2>
+            <p>Gere um link para visualizar estas movimentações em outro navegador</p>
+            <button id="generate-link" class="share-btn">Gerar Link de Compartilhamento</button>
+            
+            <div id="share-url" style="display: none;">
+                <p>Compartilhe este link:</p>
+                <div class="url-box" id="generated-url"></div>
+                <p>Os dados ficarão disponíveis enquanto o link estiver ativo.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const movementForm = document.getElementById('movement-form');
+            const movementsList = document.getElementById('movements-list');
+            const emptyMessage = document.getElementById('empty-message');
+            const totalIncomeElement = document.getElementById('total-income');
+            const totalExpenseElement = document.getElementById('total-expense');
+            const balanceElement = document.getElementById('balance');
+            const generateLinkBtn = document.getElementById('generate-link');
+            const shareUrlSection = document.getElementById('share-url');
+            const generatedUrlElement = document.getElementById('generated-url');
+            
+            let movements = [];
+            
+            // Verificar se há dados na URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataParam = urlParams.get('data');
+            
+            if (dataParam) {
+                try {
+                    const decodedData = decodeURIComponent(dataParam);
+                    movements = JSON.parse(decodedData);
+                    updateMovementsList();
+                    updateSummary();
+                } catch (e) {
+                    console.error('Erro ao carregar dados da URL:', e);
+                    alert('Os dados compartilhados são inválidos ou corrompidos.');
+                }
+            } else {
+                // Tentar carregar do localStorage
+                const savedMovements = localStorage.getItem('movements');
+                if (savedMovements) {
+                    movements = JSON.parse(savedMovements);
+                    updateMovementsList();
+                    updateSummary();
+                }
+            }
+            
+            // Adicionar nova movimentação
+            movementForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const description = document.getElementById('description').value;
+                const value = parseFloat(document.getElementById('value').value);
+                const type = document.getElementById('type').value;
+                
+                if (!description || isNaN(value) || value <= 0) {
+                    alert('Por favor, preencha todos os campos corretamente.');
+                    return;
+                }
+                
+                const movement = {
+                    id: Date.now(),
+                    description,
+                    value,
+                    type
+                };
+                
+                movements.push(movement);
+                updateMovementsList();
+                updateSummary();
+                saveToLocalStorage();
+                
+                // Resetar o formulário
+                movementForm.reset();
+            });
+            
+            // Gerar link de compartilhamento
+            generateLinkBtn.addEventListener('click', function() {
+                if (movements.length === 0) {
+                    alert('Adicione pelo menos uma movimentação antes de gerar o link.');
+                    return;
+                }
+                
+                const dataString = JSON.stringify(movements);
+                const encodedData = encodeURIComponent(dataString);
+                
+                const currentUrl = window.location.origin + window.location.pathname;
+                const shareUrl = `${currentUrl}?data=${encodedData}`;
+                
+                generatedUrlElement.textContent = shareUrl;
+                shareUrlSection.style.display = 'block';
+                
+                // Opção para copiar para a área de transferência
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(shareUrl).then(() => {
+                        alert('Link copiado para a área de transferência!');
+                    });
+                }
+            });
+            
+            // Atualizar a lista de movimentações
+            function updateMovementsList() {
+                if (movements.length === 0) {
+                    emptyMessage.style.display = 'block';
+                    movementsList.innerHTML = '';
+                    movementsList.appendChild(emptyMessage);
+                    return;
+                }
+                
+                emptyMessage.style.display = 'none';
+                movementsList.innerHTML = '';
+                
+                movements.forEach(movement => {
+                    const movementElement = document.createElement('div');
+                    movementElement.className = 'movement-item';
+                    
+                    const details = document.createElement('div');
+                    details.className = 'movement-details';
+                    
+                    const description = document.createElement('p');
+                    description.textContent = movement.description;
+                    details.appendChild(description);
+                    
+                    const value = document.createElement('p');
+                    value.className = `movement-value ${movement.type === 'income' ? 'income' : 'expense'}`;
+                    value.textContent = `R$ ${movement.value.toFixed(2)}`;
+                    details.appendChild(value);
+                    
+                    movementElement.appendChild(details);
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'delete-btn';
+                    deleteBtn.textContent = 'Excluir';
+                    deleteBtn.addEventListener('click', () => deleteMovement(movement.id));
+                    movementElement.appendChild(deleteBtn);
+                    
+                    movementsList.appendChild(movementElement);
+                });
+            }
+            
+            // Excluir movimentação
+            function deleteMovement(id) {
+                movements = movements.filter(movement => movement.id !== id);
+                updateMovementsList();
+                updateSummary();
+                saveToLocalStorage();
+            }
+            
+            // Atualizar resumo
+            function updateSummary() {
+                const totalIncome = movements
+                    .filter(m => m.type === 'income')
+                    .reduce((sum, m) => sum + m.value, 0);
+                
+                const totalExpense = movements
+                    .filter(m => m.type === 'expense')
+                    .reduce((sum, m) => sum + m.value, 0);
+                
+                const balance = totalIncome - totalExpense;
+                
+                totalIncomeElement.textContent = `R$ ${totalIncome.toFixed(2)}`;
+                totalExpenseElement.textContent = `R$ ${totalExpense.toFixed(2)}`;
+                balanceElement.textContent = `R$ ${balance.toFixed(2)}`;
+                balanceElement.className = balance >= 0 ? 'total-positive' : 'total-negative';
+            }
+            
+            // Salvar no localStorage
+            function saveToLocalStorage() {
+                localStorage.setItem('movements', JSON.stringify(movements));
+            }
+        });
+    </script>
+</body>
+</html>
